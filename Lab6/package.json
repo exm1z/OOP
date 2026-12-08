@@ -1,0 +1,14 @@
+{
+  "name": "oop-lab6",
+  "version": "1.0.0",
+  "private": true,
+  "main": "Lab6/main.js",
+  "scripts": {
+    "start": "electron .",
+    "object2": "electron Object2/main.js",
+    "object3": "electron Object3/main.js"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Object3</title>
+  <style>
+    body { font: 16px Arial; padding: 16px; }
+    pre { font-size: 18px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h2>Детермінант матриці</h2>
+  <pre id="result">Очікування даних...</pre>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    ipcRenderer.on('result', (_, text) => {
+      document.getElementById('result').textContent = text;
+    });
+  </script>
+</body>
+</html>

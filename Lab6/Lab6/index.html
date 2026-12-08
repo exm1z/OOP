@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Lab6</title>
+  <style>
+    body { font: 16px Arial; padding: 16px; }
+    label { display: block; margin: 10px 0; }
+    input { width: 110px; }
+    dialog { padding: 20px; }
+  </style>
+</head>
+<body>
+  <h2>Lab6 — менеджер</h2>
+  <p>Варіант 1. Детермінант матриці.</p>
+  <button id="open">Виконати</button>
+  <p id="status"></p>
+
+  <dialog id="dialog">
+    <form id="form">
+      <h3>Параметри матриці</h3>
+      <label>n <input id="n" type="number" min="1" max="15" value="3" required></label>
+      <label>Min <input id="min" type="number" min="-1000000" max="1000000" value="-5" required></label>
+      <label>Max <input id="max" type="number" min="-1000000" max="1000000" value="5" required></label>
+      <button type="submit">Виконати</button>
+      <button type="button" id="cancel">Скасувати</button>
+    </form>
+  </dialog>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    const dialog = document.getElementById('dialog');
+    const openButton = document.getElementById('open');
+    const statusText = document.getElementById('status');
+
+    function show() {
+      if (!dialog.open && !openButton.disabled) {
+        dialog.showModal();
+      }
+    }
+
+    openButton.onclick = show;
+    ipcRenderer.on('open-dialog', show);
+    document.getElementById('cancel').onclick = () => dialog.close();
+
+    document.getElementById('form').onsubmit = async event => {
+      event.preventDefault();
+
+      const params = {
+        n: document.getElementById('n').valueAsNumber,
+        min: document.getElementById('min').valueAsNumber,
+        max: document.getElementById('max').valueAsNumber
+      };
+
+      if (params.min > params.max) {
+        alert('Min не може бути більше Max');
+        return;
+      }
+
+      dialog.close();
+      openButton.disabled = true;
+      statusText.textContent = 'Виконання...';
+      
+      try {
+        statusText.textContent = await ipcRenderer.invoke('execute', params);
+      } catch (error) {
+        statusText.textContent = error.message;
+      } finally {
+        openButton.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>
